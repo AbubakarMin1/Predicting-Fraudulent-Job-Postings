@@ -1,149 +1,101 @@
-# 🕵️ Predicting Fraudulent Job Postings
+# Predicting Fraudulent Job Postings
 
-A data science project that uses machine learning to classify job postings as either legitimate or fraudulent. Built using Kaggle's Real/Fake Job Posting Prediction dataset, the project covers the full data science pipeline — from data cleaning and EDA to training and evaluating five different classification models.
+This project explores whether information in a job advertisement can help distinguish fraudulent postings from legitimate ones. It uses exploratory data analysis (EDA) and several machine-learning classifiers on the [Real or Fake Job Posting dataset](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction).
 
-📰 **Read the full write-up on Medium:** [Predicting Fraudulent Job Postings](https://faiziali.medium.com/predicting-fraudulent-job-postings-af0056251533)
+The project is an educational notebook, not a deployed fraud-detection service. Its reported scores are experiments on sampled data and should not be treated as expected performance on real job listings.
 
----
+## Project files
 
-## 📌 Problem Statement
-
-Fraudulent job postings are a growing problem in the digital age, leading to scams, identity theft, and financial loss for unsuspecting job seekers. This project aims to build robust classifiers capable of automatically detecting fake job postings based on their textual and categorical features.
-
----
-
-## 📊 Dataset
-
-**Source:** [Kaggle – Real or Fake Job Posting Prediction](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction)
-
-- ~18,000 job postings
-- 866 flagged as fraudulent (~4.8%)
-- 17 features including textual (title, description, requirements), categorical (employment type, industry, education), and binary (has_company_logo, has_questions) fields
-- Target variable: `fraudulent` (0 = Legitimate, 1 = Fake)
-
----
-
-## 🔬 Research Questions
-
-1. Are fraudulent job postings more common in certain locations or departments?
-2. Are there specific keywords or phrases common in fraudulent postings?
-3. Which industries are most affected by fake job postings?
-4. Are fraudulent jobs less likely to have a company logo?
-5. Are certain employment types, experience levels, or education levels more associated with fraud?
-
----
-
-## 🛠️ Project Pipeline
-
-### 1. Data Cleaning & Preprocessing
-- Dropped `salary_range` and `department` columns due to excessive missing values
-- Converted all text to lowercase
-- Applied a custom `clean_text()` function that:
-  - Removes numbers, punctuation, HTML tags, and URLs
-  - Normalizes contractions (e.g. "I've" → "I have")
-  - Tokenizes text, removes stopwords, and applies Porter Stemming
-- Removed outliers based on character count using IQR
-- Balanced the dataset by downsampling legitimate postings to match the count of fraudulent ones (~866 each)
-
-### 2. Feature Engineering
-- Combined text columns (`title`, `company_profile`, `description`, `requirements`, `benefits`) into a single `text` feature
-- Applied **TF-IDF Vectorization** (top 100 features) to convert text into numeric form
-- Applied **Label Encoding** to categorical features for the KNN model
-
-### 3. Exploratory Data Analysis (EDA)
-Key findings:
-- Australia has a disproportionately high rate of fraudulent postings
-- Fraudulent postings are most common in the **Oil & Energy** industry
-- Fake postings tend to target **entry-level**, **full-time** roles
-- Most fake postings require only a **high school diploma or equivalent**
-- Job postings **without a company logo** are significantly more likely to be fraudulent
-- Fraudulent postings tend to have a **shorter character count** than legitimate ones
-- Top keywords in fake postings: *manage, service, experience, customer, skill, develop, job, and, position*
-
----
-
-## 🤖 Models Trained
-
-All text-based models were trained on a balanced dataset with a 70/30 train-test split.
-
-| Model | Accuracy | Precision | Recall |
-|---|---|---|---|
-| Logistic Regression | 78% | 78% | 78% |
-| Random Forest (Entropy) | 89% | 90% | 90% |
-| **Random Forest (Gini)** | **90%** | **90%** | **87%** |
-| Support Vector Machine | 79% | 78% | 83% |
-| Multinomial Naive Bayes | 67% | 69% | — |
-| K-Nearest Neighbors* | 81% | 78% | — |
-
-> *KNN was trained exclusively on non-text categorical features (employment type, experience, education, industry, function).
-
-**Best Model: Random Forest with Gini Impurity** — highest accuracy with the strongest overall balance of precision, recall, and F1-score.
-
----
-
-## 📁 Project Structure
-
-```
-FraudulentJobPostings/
-│
-├── Predicting_Fraudulent_Jobs.ipynb   # Main notebook (EDA + all models)
-└── README.md
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-```bash
-pip install numpy pandas matplotlib seaborn scikit-learn plotly nltk joblib
-```
-
-### NLTK Downloads (run once)
-
-```python
-import nltk
-nltk.download('stopwords')
-nltk.download('punkt')
-```
-
-### Running the Notebook
-
-The notebook was originally developed in **Google Colab** with the dataset stored in Google Drive. To run locally:
-
-1. Download `fake_job_postings.csv` from [Kaggle](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction)
-2. Place it in the same directory as the notebook
-3. Replace the Google Drive mount cell with:
-```python
-df = pd.read_csv("fake_job_postings.csv")
-```
-4. Run all cells sequentially
-
----
-
-## 🧰 Tech Stack
-
-| Tool | Purpose |
+| File | Description |
 |---|---|
-| Python | Core language |
-| Pandas / NumPy | Data manipulation |
-| Matplotlib / Seaborn / Plotly | Visualization |
-| NLTK | Text preprocessing & stemming |
-| Scikit-learn | TF-IDF, model training & evaluation |
-| Google Colab | Development environment |
+| [`Predicting_Fraudulent_jobs.ipynb`](Predicting_Fraudulent_jobs.ipynb) | Main notebook with data exploration, preprocessing, model training, and evaluation. |
+| [`Data/fake_job_postings.csv`](Data/fake_job_postings.csv) | Dataset used by the notebook. |
+| [`explain.md`](explain.md) | Detailed guide to the notebook's implementation, results, and limitations. |
 
----
+## Dataset
 
-## 📝 Key Takeaways
+The CSV contains 17,880 job postings and 18 columns. The `fraudulent` column is the target:
 
-- Class imbalance is a major challenge — the raw dataset is ~95% legitimate, requiring deliberate balancing before training
-- Text features are highly informative for fraud detection; TF-IDF combined with Random Forest performs best
-- Non-text categorical features alone yield ~81% accuracy with KNN, showing that even structural signals carry meaningful predictive power
-- Fraudulent postings tend to be shorter, logo-free, entry-level, and concentrated in specific industries
+- `0` — legitimate posting
+- `1` — fraudulent posting
 
----
+Only 866 postings (about 4.8%) are labeled fraudulent, so the original dataset is strongly imbalanced. The data includes job text (such as title, description, requirements, and benefits) as well as fields like location, employment type, education, and company-logo presence.
 
-## 📄 License
+## What the notebook does
 
-This project is open source and available under the [MIT License](LICENSE).
+1. **Explores the data:** examines missing values, class balance, locations, job categories, company logos, and posting text.
+2. **Prepares text and metadata:** combines five text fields, cleans and stems the words, and creates up to 100 TF-IDF text features. Selected categorical fields are label-encoded.
+3. **Trains classifiers:** compares Logistic Regression, Random Forest, a linear Support Vector Classifier, and Multinomial Naive Bayes using text and metadata. It also runs a separate metadata-only K-Nearest Neighbors (KNN) experiment.
+4. **Evaluates predictions:** reports classification metrics and displays plots such as confusion matrices.
+
+## Results
+
+The notebook first evaluates Logistic Regression on the original, imbalanced data. Although its accuracy is about 96%, it finds only 20% of fraudulent postings (fraud-class recall). This illustrates why accuracy alone is not a useful measure when the classes are uneven.
+
+The subsequent text-and-metadata experiments use a balanced sample created by keeping all 866 fraudulent examples and randomly sampling 866 legitimate ones. The saved notebook results include:
+
+| Experiment | Accuracy | Fraud precision | Fraud recall | Fraud F1 |
+|---|---:|---:|---:|---:|
+| Logistic Regression, balanced sample | 78% | 79% | 77% | 78% |
+| Random Forest, entropy | 89% | 90% | 89% | 89% |
+| Random Forest, Gini | 89.6% | 91% | 89% | 90% |
+| Linear SVC | 79% | 78% | 83% | 80% |
+| Multinomial Naive Bayes | 67% | 69% | 67% | 68% |
+| KNN, metadata only* | 81% | 78% | 78% | 78% |
+
+*The KNN result comes from a separate experiment with different feature preparation, row filtering, and an 80/20 split. It is not a directly comparable model-to-model result.*
+
+Random Forest with Gini had the strongest reported result among these notebook experiments. However, the balanced test sample does not reflect the real dataset's low fraud rate, and preprocessing is fitted before the train/test split. These choices can make the results optimistic or otherwise unrepresentative of real-world performance. Treat the scores as exploratory, not as evidence that the model is ready for use.
+
+## Run the notebook locally
+
+The notebook was developed in Google Colab and includes a Google Drive setup cell. The CSV is expected at `Data/fake_job_postings.csv`; download it from the [Kaggle dataset page](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction) if it is not present in your local copy.
+
+1. Install Python and create/activate a virtual environment (optional but recommended):
+
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+2. Install the notebook dependencies:
+
+   ```powershell
+   python -m pip install numpy pandas matplotlib seaborn plotly scikit-learn nltk imbalanced-learn joblib jupyter
+   ```
+
+3. In the notebook, skip the Google Drive mount and directory-change cell. Update both CSV-loading cells to use the included file:
+
+   ```python
+   df = pd.read_csv("Data/fake_job_postings.csv")
+   ```
+
+   Use the same path for the `df_KNN` CSV-loading cell.
+
+4. Start Jupyter from the repository root and open `Predicting_Fraudulent_jobs.ipynb`:
+
+   ```powershell
+   jupyter notebook
+   ```
+
+5. Restart the kernel and run the notebook from top to bottom. Later cells reuse variables created earlier, so running individual cells out of order may use missing or stale data.
+
+The notebook downloads NLTK's English stopwords when its setup cell runs. If needed, download them in advance:
+
+```powershell
+python -m nltk.downloader stopwords
+```
+
+## Limitations and next steps
+
+- The dataset is highly imbalanced, while most reported models are evaluated on a balanced sample. Their scores do not represent performance at the original fraud prevalence.
+- TF-IDF and categorical encoders are fitted before the train/test split, allowing information from the test set to influence preprocessing.
+- The notebook does not report cross-validation or evaluation on an independent, naturally imbalanced holdout set.
+- The EDA includes counts that should not be interpreted as category-level fraud rates. Some keyword findings also combine fraudulent and legitimate postings.
+- No trained model or preprocessing pipeline is saved, and there is no prediction interface or deployment setup.
+
+For a stronger follow-up, split the data before fitting preprocessing, evaluate on a naturally distributed holdout set, report fraud precision and recall alongside accuracy, and package the preprocessing and classifier together in a reproducible pipeline.
+
+## Further reading
+
+The project also has a [Medium write-up](https://faiziali.medium.com/predicting-fraudulent-job-postings-af0056251533). For implementation details and a fuller discussion of the results, see [`explain.md`](explain.md).
